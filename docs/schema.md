@@ -178,7 +178,7 @@ cdcf-uri-scheme#13, `institution/conference/`).
   - `unknown`: no edition recorded; `edition` is `null`, so the gap stays visible.
 - **`from` / `until`** — the period of an `in_force` row, where known (`YYYY`, `YYYY-MM` or
   `YYYY-MM-DD`). A period never ends before it starts.
-- **`language`** — BCP 47, compared case-insensitively. `und` marks one row for a set of
+- **`language`** — BCP 47, compared case-insensitively; for a multilingual edition, any of its languages. `und` marks one row for a set of
   languages the survey doesn't name individually (India's "other regional and tribal
   languages").
 

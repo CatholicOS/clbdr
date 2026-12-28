@@ -122,6 +122,25 @@ class ValidateTest(unittest.TestCase):
     def test_bad_date_format(self):
         self.assertError(validate(self.fixture(usage=[dict(USE, **{"from": "27/11/2011"})])), "27/11/2011")
 
+    def test_empty_or_null_language_reported_without_crashing(self):
+        for language in ([], None):
+            bad = dict(US, language=language, aliases=[])
+            self.assertError(validate(self.fixture(editions=[LATIN, bad])), "missale_romanum_2011_en_usccb")
+
+    def test_key_book_matches_edition_book(self):
+        bad = dict(US, id="missale_ambrosianum_2011_en_usccb", aliases=[])
+        self.assertError(validate(self.fixture(editions=[LATIN, bad], usage=[])), "missale_ambrosianum")
+
+    def test_impossible_dates_rejected(self):
+        for value in ("2011-02-30", "2011-13", "2011-00-10"):
+            self.assertError(validate(self.fixture(usage=[dict(USE, **{"from": value})])), value)
+        self.assertEqual(validate(self.fixture(usage=[dict(USE, **{"from": "2012-02-29"})])), [])
+
+    def test_usage_may_name_any_language_of_a_multilingual_edition(self):
+        bi = dict(US, language=["en", "es"])
+        self.assertEqual(validate(self.fixture(editions=[LATIN, bi], usage=[dict(USE, language="es")])), [])
+        self.assertError(validate(self.fixture(editions=[LATIN, bi], usage=[dict(USE, language="fr")])), "differs")
+
     def test_language_tags_compared_case_insensitively(self):
         bad = dict(US, language="en_US", aliases=[])
         self.assertError(validate(self.fixture(editions=[LATIN, bad], usage=[])), "en_US")

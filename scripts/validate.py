@@ -9,6 +9,7 @@ to this repository); without one, the pinned lists below are used.
 """
 
 import argparse
+import datetime
 import json
 import pathlib
 import re
@@ -64,6 +65,28 @@ def _ids(entries, label, errors):
             errors.append(f"{label}: duplicate id {e['id']}")
         seen.add(e["id"])
     return seen
+
+
+def _valid_date(value):
+    """A YYYY, YYYY-MM or YYYY-MM-DD value naming a real month and day."""
+    value = str(value)
+    if not DATE.match(value):
+        return False
+    parts = [int(p) for p in value.split("-")]
+    try:
+        datetime.date(parts[0], parts[1] if len(parts) > 1 else 1, parts[2] if len(parts) > 2 else 1)
+    except ValueError:
+        return False
+    return True
+
+
+def _languages(edition):
+    """The edition's language tags, lower-cased, or None when they are missing or malformed."""
+    langs = edition.get("language")
+    langs = langs if isinstance(langs, list) else [langs]
+    if not langs or not all(isinstance(t, str) and LANG_TAG.match(t) for t in langs):
+        return None
+    return [t.lower() for t in langs]
 
 
 def _bound(value, upper):
@@ -127,11 +150,9 @@ def validate(data_dir, cesidr_dir=REPO.parent / "cesidr"):
         for ref in ("translation_of", "reprint_of", "predecessor", "successor"):
             if ref in e and e[ref] not in edition_ids:
                 errors.append(f"editions: {eid} {ref} {e[ref]} does not resolve")
-        langs = e.get("language")
-        langs = langs if isinstance(langs, list) else [langs]
-        for tag in langs:
-            if not isinstance(tag, str) or not LANG_TAG.match(tag):
-                errors.append(f"editions: {eid} has a malformed language tag {tag}")
+        langs = _languages(e)
+        if langs is None:
+            errors.append(f"editions: {eid} has a missing or malformed language {e.get('language')!r}")
         succ = e.get("successor")
         if succ in by_id and by_id[succ].get("predecessor") != eid:
             errors.append(f"editions: {eid} names successor {succ}, whose predecessor is not {eid}")
@@ -150,8 +171,10 @@ def validate(data_dir, cesidr_dir=REPO.parent / "cesidr"):
             if not m or m["auth"] != auth.replace("-", "_"):
                 errors.append(f"editions: {eid} does not match <book>_<year>_<lang>_{auth}")
             else:
-                if m["lang"] != str(langs[0]).lower():
+                if langs is not None and m["lang"] != langs[0]:
                     errors.append(f"editions: {eid} encodes language {m['lang']} but its language is {langs[0]}")
+                if m["book"] != str(e.get("book", "")).removeprefix("book:").replace("-", "_"):
+                    errors.append(f"editions: {eid} encodes book {m['book']} but its book is {e.get('book')}")
                 if m["year"] != str(e.get("published", ""))[:4]:
                     errors.append(f"editions: {eid} encodes year {m['year']} but its published year is {e.get('published')}")
         for a in e.get("aliases", []):
@@ -177,8 +200,8 @@ def validate(data_dir, cesidr_dir=REPO.parent / "cesidr"):
         elif status != "unknown" and u.get("edition") is None:
             errors.append(f"{where}: status {status} needs an edition")
         for k in ("from", "until"):
-            if k in u and not DATE.match(str(u[k])):
-                errors.append(f"{where}: {k} {u[k]} is not YYYY, YYYY-MM or YYYY-MM-DD")
+            if k in u and not _valid_date(u[k]):
+                errors.append(f"{where}: {k} {u[k]} is not a real YYYY, YYYY-MM or YYYY-MM-DD date")
         church = u.get("church", "esi:latin")
         if church not in esi:
             errors.append(f"{where}: unknown church {church}")
@@ -189,10 +212,10 @@ def validate(data_dir, cesidr_dir=REPO.parent / "cesidr"):
         book = books_by_id.get(edition["book"]) if edition else None
         start = u.get("from")
         if edition:
-            lang = edition.get("language")
-            lang = (lang[0] if isinstance(lang, list) else lang).lower()
-            if str(u.get("language")).lower() != lang:
-                errors.append(f"{where}: language {u.get('language')} differs from {edition['id']}'s language {lang}")
+            # A usage row may name any of a multilingual edition's languages.
+            langs = _languages(edition)
+            if langs is not None and str(u.get("language")).lower() not in langs:
+                errors.append(f"{where}: language {u.get('language')} differs from {edition['id']}'s languages {', '.join(langs)}")
             if book and church not in book.get("churches", []):
                 errors.append(f"{where}: church {church} is not among {book['id']}'s churches")
             if book and rite != book.get("rite"):
