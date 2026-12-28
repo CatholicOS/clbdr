@@ -136,6 +136,12 @@ class ValidateTest(unittest.TestCase):
             self.assertError(validate(self.fixture(usage=[dict(USE, **{"from": value})])), value)
         self.assertEqual(validate(self.fixture(usage=[dict(USE, **{"from": "2012-02-29"})])), [])
 
+    def test_trailing_newline_rejected(self):
+        self.assertError(validate(self.fixture(usage=[dict(USE, **{"from": "2011-11-27\n"})])), "2011-11-27")
+        self.assertError(validate(self.fixture(usage=[dict(USE, territory="US\n")])), "territory")
+        bad = dict(US, language="en\n", aliases=[])
+        self.assertError(validate(self.fixture(editions=[LATIN, bad], usage=[])), "language")
+
     def test_usage_may_name_any_language_of_a_multilingual_edition(self):
         bi = dict(US, language=["en", "es"])
         self.assertEqual(validate(self.fixture(editions=[LATIN, bi], usage=[dict(USE, language="es")])), [])

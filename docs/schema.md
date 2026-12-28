@@ -184,16 +184,18 @@ cdcf-uri-scheme#13, `institution/conference/`).
 
 To resolve *(book, date, territory, language)*:
 
-1. Consider the rows whose edition is of that book, with church `esi:latin` and rite
-   `rite:roman` unless the caller asks for another (the Ambrosian Missal is found only by
-   asking for `rite:ambrosian`).
-2. Take the `in_force` row whose period contains the date, falling back from a
-   subdivision to its country. A row without `from` starts at its edition's own
+1. Consider the rows whose edition is of that book and whose own `language` is the
+   requested one (compared case-insensitively; not any other language of a multilingual
+   edition), with church `esi:latin` and rite `rite:roman` unless the caller asks for
+   another (the Ambrosian Missal is found only by asking for `rite:ambrosian`).
+2. Of those, take the `in_force` row of the territory whose period contains the date; for
+   a subdivision without one, the `in_force` row of its country. A row without `from` starts at its edition's own
    `in_force` date, or else at its publication year: an edition is never in force before
    it was published. A date before every recorded period resolves to nothing, not to the
    earliest recorded edition.
-3. Without an `in_force` row, take the `de_facto` row, under the same lower bound: a date
-   before its edition was published resolves to nothing.
+3. Without an `in_force` row, take the `de_facto` row of the territory, or else of its
+   country, under the same lower bound: a date before its edition was published resolves
+   to nothing.
 
 In-force periods never overlap for the same book, territory, language, church and rite.
 

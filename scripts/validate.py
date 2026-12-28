@@ -70,7 +70,7 @@ def _ids(entries, label, errors):
 def _valid_date(value):
     """A YYYY, YYYY-MM or YYYY-MM-DD value naming a real month and day."""
     value = str(value)
-    if not DATE.match(value):
+    if not DATE.fullmatch(value):
         return False
     parts = [int(p) for p in value.split("-")]
     try:
@@ -84,7 +84,7 @@ def _languages(edition):
     """The edition's language tags, lower-cased, or None when they are missing or malformed."""
     langs = edition.get("language")
     langs = langs if isinstance(langs, list) else [langs]
-    if not langs or not all(isinstance(t, str) and LANG_TAG.match(t) for t in langs):
+    if not langs or not all(isinstance(t, str) and LANG_TAG.fullmatch(t) for t in langs):
         return None
     return [t.lower() for t in langs]
 
@@ -167,7 +167,7 @@ def validate(data_dir, cesidr_dir=REPO.parent / "cesidr"):
         if auth is not None:
             if auth not in auth_ids:
                 errors.append(f"editions: {eid} has unknown issuing_authority {auth}")
-            m = VERNACULAR_KEY.match(eid)
+            m = VERNACULAR_KEY.fullmatch(eid)
             if not m or m["auth"] != auth.replace("-", "_"):
                 errors.append(f"editions: {eid} does not match <book>_<year>_<lang>_{auth}")
             else:
@@ -188,7 +188,7 @@ def validate(data_dir, cesidr_dir=REPO.parent / "cesidr"):
     spans = {}
     for i, u in enumerate(usage):
         where = f"usage[{i}] {u.get('territory')}/{u.get('language')}"
-        if not TERRITORY.match(str(u.get("territory") or "")):
+        if not TERRITORY.fullmatch(str(u.get("territory") or "")):
             errors.append(f"{where}: bad territory code {u.get('territory')}")
         if u.get("edition") is not None and u["edition"] not in edition_ids:
             errors.append(f"{where}: unknown edition {u['edition']}")
