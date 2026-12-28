@@ -197,6 +197,43 @@
       "verification": "pending"
     },
     {
+      "id": "missale_romanum_1974_en_usccb",
+      "book": "book:missale-romanum",
+      "nature": "editio_vernacula",
+      "language": "en",
+      "issuing_authority": "usccb",
+      "title": "The Sacramentary",
+      "publisher": "Catholic Book Publishing; The Liturgical Press (licensed printers)",
+      "published": "1974",
+      "approved": "1973-11-13",
+      "recognitio": "1974-02-04",
+      "decree": "SCDW, Prot. CD 1762/73",
+      "translation_of": "missale_romanum_1970",
+      "translation_body": "ICEL",
+      "note": "Approved by the National Conference of Catholic Bishops (the USCCB's name until 2001). The copyright pages of the Catholic Book (New York) and Liturgical Press (Collegeville) printings give the approval and the confirmation, but no date for the edition to come into force. Its proper calendar for the United States places Independence Day on 4 July beside St Elizabeth of Portugal.",
+      "successor": "missale_romanum_1985_en_usccb",
+      "verification": "confirmed_title_page"
+    },
+    {
+      "id": "missale_romanum_1985_en_usccb",
+      "book": "book:missale-romanum",
+      "nature": "editio_vernacula",
+      "language": "en",
+      "issuing_authority": "usccb",
+      "title": "The Sacramentary",
+      "publisher": "Catholic Book Publishing (licensed printers)",
+      "published": "1985",
+      "approved": "1985-03-01",
+      "recognitio": "1974-02-04",
+      "decree": "SCDW, Prot. CD 1762/73",
+      "translation_of": "missale_romanum_1975",
+      "translation_body": "ICEL",
+      "note": "The 1974 Sacramentary revised to the second typical edition of the Missale Romanum (1975), for use in the dioceses of the United States, on 1 March 1985 (copyright page, which repeats the 1973 approval and dates the confirmation 'February 4, 1973', a misprint for 1974). No date for the revision to come into force is printed.",
+      "predecessor": "missale_romanum_1974_en_usccb",
+      "successor": "missale_romanum_2011_en_usccb",
+      "verification": "confirmed_title_page"
+    },
+    {
       "id": "missale_romanum_2011_en_usccb",
       "book": "book:missale-romanum",
       "nature": "editio_vernacula",
@@ -217,7 +254,8 @@
           "system": "litcal-api"
         }
       ],
-      "verification": "confirmed_secondary"
+      "verification": "confirmed_secondary",
+      "predecessor": "missale_romanum_1985_en_usccb"
     },
     {
       "id": "missale_romanum_2011_en_cccb",
