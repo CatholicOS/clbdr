@@ -212,7 +212,13 @@
       "translation_body": "ICEL",
       "note": "Approved by the National Conference of Catholic Bishops (the USCCB's name until 2001). The copyright pages of the Catholic Book (New York) and Liturgical Press (Collegeville) printings give the approval and the confirmation, but no date for the edition to come into force. Its proper calendar for the United States places Independence Day on 4 July beside St Elizabeth of Portugal.",
       "successor": "missale_romanum_1985_en_usccb",
-      "verification": "confirmed_title_page"
+      "verification": "confirmed_title_page",
+      "aliases": [
+        {
+          "key": "US_1974",
+          "system": "litcal-api"
+        }
+      ]
     },
     {
       "id": "missale_romanum_1985_en_usccb",
@@ -231,7 +237,13 @@
       "note": "The 1974 Sacramentary revised to the second typical edition of the Missale Romanum (1975), for use in the dioceses of the United States, on 1 March 1985 (copyright page, which repeats the 1973 approval and dates the confirmation 'February 4, 1973', a misprint for 1974). No date for the revision to come into force is printed.",
       "predecessor": "missale_romanum_1974_en_usccb",
       "successor": "missale_romanum_2011_en_usccb",
-      "verification": "confirmed_title_page"
+      "verification": "confirmed_title_page",
+      "aliases": [
+        {
+          "key": "US_1985",
+          "system": "litcal-api"
+        }
+      ]
     },
     {
       "id": "missale_romanum_2011_en_usccb",
